@@ -32,8 +32,6 @@ class EventListener(sublime_plugin.EventListener):
         """Initialize GitGutterEvents object."""
         self.view_events = {}
 
-    def on_exit(self):
-        cleanup()
 
     def on_load(self, view):
         """Run git_gutter after loading, if view is valid.
@@ -41,7 +39,7 @@ class EventListener(sublime_plugin.EventListener):
         Arguments:
             view (View): The view which received the event.
         """
-        self.debounce(view, LOAD)
+        pass
 
     def on_close(self, view):
         """Clean up the debounce dictionary.
@@ -49,10 +47,7 @@ class EventListener(sublime_plugin.EventListener):
         Arguments:
             view (View): The view which received the event.
         """
-        try:
-            del self.view_events[view.id()]
-        except KeyError:
-            pass
+        pass
 
     def on_modified(self, view):
         """Run git_gutter for modified visible view.
@@ -63,7 +58,7 @@ class EventListener(sublime_plugin.EventListener):
         Arguments:
             view (View): The view which received the event.
         """
-        self.debounce(view, MODIFIED)
+        pass
 
     def on_clone(self, view):
         """Run git_gutter for a cloned view.
@@ -71,7 +66,7 @@ class EventListener(sublime_plugin.EventListener):
         Arguments:
             view (View): The view which received the event.
         """
-        self.debounce(view, CLONE)
+        pass
 
     def on_post_save(self, view):
         """Run git_gutter after saving.
@@ -79,7 +74,7 @@ class EventListener(sublime_plugin.EventListener):
         Arguments:
             view (View): The view which received the event.
         """
-        self.debounce(view, POST_SAVE)
+        pass
 
     def on_activated(self, view):
         """Run git_gutter if the view gets activated.
@@ -87,7 +82,7 @@ class EventListener(sublime_plugin.EventListener):
         Arguments:
             view (View): The view which received the event.
         """
-        self.debounce(view, ACTIVATED)
+        pass
 
     def on_hover(self, view, point, hover_zone):
         """Open diff popup if user hovers the mouse over the gutter area.
@@ -97,26 +92,7 @@ class EventListener(sublime_plugin.EventListener):
             point (Point): The text position where the mouse hovered
             hover_zone (int): The context the event was triggered in
         """
-        if hover_zone != sublime.HOVER_GUTTER:
-            return
-        # don't let the popup flicker / fight with other packages
-        if view.is_popup_visible():
-            return
-        try:
-            view_settings = self.view_events[view.id()].settings
-        except KeyError:
-            return
-        # check if hover is enabled
-        if not view_settings.get('enable_hover_diff_popup'):
-            return
-        # check protected regions
-        keys = tuple(view_settings.get('diff_popup_protected_regions'))
-        points = (view.line(reg).a for key in keys for reg in view.get_regions(key))
-        if point in points:
-            return
-        # finally show the popup
-        view.run_command('git_gutter_diff_popup', {
-            'point': point, 'flags': sublime.HIDE_ON_MOUSE_MOVE_AWAY})
+        pass
 
     def debounce(self, view, event_id):
         """Invoke evaluation of changes after some idle time.
@@ -125,18 +101,7 @@ class EventListener(sublime_plugin.EventListener):
             view (View): The view to perform evaluation for
             event_id (int): The event identifier
         """
-        key = view.id()
-        try:
-            self.view_events[key].push(event_id)
-        except KeyError:
-            if view.buffer_id():
-                new_listener = ViewEventListener(view)
-                new_listener.push(event_id)
-                self.view_events[key] = new_listener
-            # do garbage connection
-            for vid in [vid for vid, listener in self.view_events.items()
-                        if listener.view.buffer_id() == 0]:
-                del self.view_events[vid]
+        pass
 
 
 class ViewEventListener(object):
@@ -177,18 +142,7 @@ class ViewEventListener(object):
         Arguments:
             event_id (int): One of the event identifiers.
         """
-        if event_id & ACTIVATED:
-            if not (self.settings.get('live_mode') or
-                    self.settings.get('focus_change_mode')):
-                return
-        elif event_id & MODIFIED:
-            if not self.settings.get('live_mode'):
-                return
-        self.latest_time = time.time()
-        self.events |= event_id
-        if not self.busy:
-            self.delay = max(200, self.settings.get('debounce_delay', 1000))
-            self.start_timer(200)
+        pass
 
     def start_timer(self, delay):
         """Run GitGutterCommand after some idle time.
@@ -205,21 +159,7 @@ class ViewEventListener(object):
                 forward the events, if no other event was received in the
                 meanwhile.
         """
-        start_time = self.latest_time
-
-        def worker():
-            """The function called after some idle time."""
-            if start_time < self.latest_time:
-                self.start_timer(self.delay)
-                return
-            self.busy = False
-            if not self.is_view_visible():
-                return
-            self.view.run_command('git_gutter', {'events': self.events})
-            self.events = 0
-
-        self.busy = True
-        sublime.set_timeout(worker, delay)
+        pass
 
     def is_view_visible(self):
         """Determine if the view is visible.
@@ -229,14 +169,7 @@ class ViewEventListener(object):
         Returns:
             bool: True if the view is visible in any window.
         """
-        window = self.view.window()
-        if window:
-            view_id = self.view.id()
-            for group in range(window.num_groups()):
-                active_view = window.active_view_in_group(group)
-                if active_view and active_view.id() == view_id:
-                    return True
-        return False
+        pass
 
 
 class BlameEventListener(sublime_plugin.EventListener):
@@ -255,57 +188,24 @@ class BlameEventListener(sublime_plugin.EventListener):
         Arguments:
             view (View): The view which received the event.
         """
-        key = view.id()
-        if key in self.last_blame_row:
-            del self.last_blame_row[key]
+        pass
 
     def on_activated(self, view):
         """Run blame if the view is activated."""
-        self._run_blame(view, True)
+        pass
 
     def on_deactivated(self, view):
         """Remove inline blame text if view is deactivated."""
-        erase_line_annotation(view)
+        pass
 
     def on_modified(self, view):
         """Remove inline blame text if user starts typing."""
-        erase_line_annotation(view)
+        pass
 
     def on_selection_modified(self, view):
         """Run blame if the caret moves to another row."""
-        self._run_blame(view, False)
+        pass
 
     def _run_blame(self, view, force):
         """Run blame if the caret moves to another row."""
-
-        # remove existing phantoms
-        erase_line_annotation(view)
-
-        # initiate debounce timer
-        blame_time = time.time()
-        self.latest_blame_time = blame_time
-
-        def on_time():
-            if self.latest_blame_time != blame_time:
-                return
-            try:
-                sel = view.sel()
-                # do nothing if not exactly one cursor is visible
-                if len(sel) != 1:
-                    return
-                sel = sel[0]
-                # do nothing is selection not empty or line is empty
-                if not sel.empty() or not view.line(sel.b):
-                    return
-                row, _ = view.rowcol(sel.b)
-                # do nothing if row didn't change
-                if not force and row == self.last_blame_row.get(view.id(), -1):
-                    return
-                self.last_blame_row[view.id()] = row
-            except (AttributeError, IndexError, TypeError):
-                pass
-            else:
-                view.run_command('git_gutter_blame', {'is_event': True, 'line': row})
-
-        # don't call blame if selected row changes too quickly
-        sublime.set_timeout(on_time, 400)
+        pass

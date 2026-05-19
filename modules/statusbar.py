@@ -31,29 +31,7 @@ class SimpleStatusBarTemplate(object):
         Returns:
             string: The formatted message to display in the status bar.
         """
-        if not repo or not branch:
-            return ''
-
-        parts = ['{repo}/{branch}']
-
-        # Compare against
-        if compare not in ('HEAD', branch, None):
-            parts.append('Comparing against {compare}')
-
-        # File statistics
-        if inserted:
-            parts.append('{inserted}+')
-        if deleted:
-            parts.append('{deleted}-')
-        if modified:
-            parts.append(u'{modified}≠')
-
-        # blame message
-        if line_author and line_author_age:
-            parts.append(u'⟢ {line_author} ({line_author_age})')
-
-        # join template and fill with locals
-        return ', '.join(parts).format(**locals())
+        pass
 
 
 class GitGutterStatusBar(object):
@@ -108,19 +86,11 @@ class GitGutterStatusBar(object):
     @property
     def template(self):
         """"Create the template on demand and return it."""
-        if not self._template:
-            self._template = templates.create(
-                self.settings, 'status_bar_text', SimpleStatusBarTemplate)
-        return self._template
+        pass
 
     def is_enabled(self):
         """Return whether status bar text is enabled in settings or not."""
-        enabled = self.settings.get('show_status_bar_text', False)
-        if self._template and not enabled:
-            self._template = None
-            self.vars['repo'] = None
-            self.erase()
-        return enabled
+        pass
 
     def has(self, variables):
         """Check if a set of variables is used by the user defined template.
@@ -134,14 +104,11 @@ class GitGutterStatusBar(object):
                 True - if at least one variable is used by the template.
                 False - if no variable is used by the template.
         """
-        try:
-            return any(var in self.template.variables for var in variables)
-        except:
-            return False
+        pass
 
     def erase(self):
         """Erase status bar text."""
-        self.view.erase_status('00_git_gutter')
+        pass
 
     def update(self, **kwargs):
         """Update a set of variables and redraw the status bar text.
@@ -153,12 +120,4 @@ class GitGutterStatusBar(object):
         Raises:
             KeyError, if `kwargs` contains unknown variables.
         """
-        want_update = False
-        for key, value in kwargs.items():
-            if self.vars[key] != value:
-                self.vars[key] = value
-                want_update = True
-
-        if want_update:
-            self.view.set_status(
-                '00_git_gutter', self.template.render(**self.vars))
+        pass

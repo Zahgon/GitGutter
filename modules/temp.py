@@ -94,21 +94,9 @@ class TempFile(object):
 
     def open(self):
         """Open temporary file."""
-        if self._file is None:
-            # ensure cache directory exists with write permissions
-            os.makedirs(TEMP_DIR, 0o700, exist_ok=True)
-            self._file = open(
-                file=self.name,
-                mode=self._mode,
-                opener=lambda file, flags: os.open(file, flags, 0o600)
-            )
-        return self._file
+        pass
 
     def close(self):
         """Close temporary file."""
-        if self._file is not None:
-            self._file.close()
-            self._file = None
+        pass
 
-    def tell(self):
-        return self._file.tell()

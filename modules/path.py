@@ -28,16 +28,7 @@ try:
             string: The resolved absolute path if exists or path as provided
                 otherwise.
         """
-        try:
-            if path:
-                real_path = _getfinalpathname(path)
-                if real_path[5] == ':':
-                    # Remove \\?\ from beginning of resolved path
-                    return real_path[4:]
-                return os.path.abspath(path)
-        except FileNotFoundError:
-            pass
-        return path
+        pass
 
 except (AttributeError, ImportError, AssertionError):
     def realpath(path):
@@ -49,7 +40,7 @@ except (AttributeError, ImportError, AssertionError):
         Returns:
             string: The resolved absolute path.
         """
-        return os.path.realpath(path) if path else None
+        pass
 
 
 def is_work_tree(path):
@@ -63,7 +54,7 @@ def is_work_tree(path):
     Returns:
         bool: True if path contains a '.git'
     """
-    return path and os.path.exists(os.path.join(path, '.git'))
+    pass
 
 
 def split_work_tree(file_path):
@@ -83,22 +74,9 @@ def split_work_tree(file_path):
     Returns:
         A tuple of two the elements (working tree, file path).
     """
-    if file_path:
-        path, name = os.path.split(file_path)
-        # files within '.git' path are not part of a work tree
-        while path and name and name != '.git':
-            if is_work_tree(path):
-                return (path, os.path.relpath(
-                    file_path, path).replace('\\', '/'))
-            path, name = os.path.split(path)
-    return (None, None)
+    pass
 
 
-def is_translatable_to_wsl(path):
-    return path and (
-        path.startswith('\\\\wsl.localhost\\')
-        or not path.startswith('\\\\')
-    )
 
 
 def translate_to_wsl(path):
@@ -121,12 +99,4 @@ def translate_to_wsl(path):
     Raises:
         FileNotFoundError: if path is an UNC path.
     """
-    # remove UNC prefix for paths pointing to WSL environment
-    if path.startswith('\\\\wsl.localhost\\'):
-        wsl_path = re.sub(r"\\\\wsl\.localhost\\[^\\]*", "", path)
-    elif path.startswith('\\\\'):
-        raise FileNotFoundError('UNC paths are not supported by WSL!')
-    wsl_path = path.replace('\\', '/')
-    if wsl_path[1:3] == ':/':
-        return ''.join(('/mnt/', wsl_path[0].lower(), wsl_path[2:]))
-    return wsl_path
+    pass

@@ -43,30 +43,7 @@ try:
             SimpleTemplate:
                 if jinnja2 is not present or failed loading the Template
         """
-        # read the template from settings
-        source = settings.get(key)
-        if not source:
-            return simple_template()
-        # join a list of lines to a single source.
-        if isinstance(source, list):
-            source = ''.join(source)
-
-        key = hash(source)
-        try:
-            # try the cached template
-            return _templates_cache[key]
-        except KeyError:
-            try:
-                # create the template from source string
-                template = _jinja_env.from_string(source)
-                # generate a list of all variables being in use by the template
-                setattr(template, 'variables', set(
-                    meta.find_undeclared_variables(_jinja_env.parse(source))))
-                _templates_cache[key] = template
-                return template
-            except TemplateSyntaxError:
-                log_message('"{}" contains malformed template!'.format(key))
-        return simple_template()
+        pass
 
 except ImportError:
 
@@ -85,4 +62,4 @@ except ImportError:
             SimpleTemplate:
                 Always returns the instantiated simple template.
         """
-        return simple_template()
+        pass

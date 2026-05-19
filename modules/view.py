@@ -66,16 +66,12 @@ class GitGutterViewCache(TempFile):
     @property
     def size(self):
         """Return the number of characters in the view."""
-        if self._size is None:
-            self._size = self.view.size()
-        return self._size
+        pass
 
     @property
     def text(self):
         """Return the text content of the view."""
-        if self._text is None:
-            self._text = self.view.substr(sublime.Region(0, self.size))
-        return self._text
+        pass
 
     def invalidate(self):
         """Reset change_count and force writing the view cache file.
@@ -84,13 +80,11 @@ class GitGutterViewCache(TempFile):
         if the view.change_count() has changed. This method forces the update
         on the next call of update_view_file().
         """
-        self._change_count = -1
-        self._size = None
-        self._text = None
+        pass
 
     def is_changed(self):
         """Check whether the content of the view changed."""
-        return self._change_count != self.view.change_count()
+        pass
 
     def update(self):
         """Write view's content to a temporary file as source for git diff.
@@ -102,35 +96,7 @@ class GitGutterViewCache(TempFile):
             bool: True indicates updated file.
                   False is returned if file is up to date.
         """
-        # write view buffer to file only, if changed
-        change_count = self.view.change_count()
-        if self._change_count == change_count:
-            return False
-
-        # invalidate internal cache
-        self.invalidate()
-
-        # Try conversion
-        encoding = self.python_friendly_encoding()
-        try:
-            encoded = self.text.encode(encoding)
-        except (LookupError, UnicodeError):
-            # Fallback to utf8-encoding
-            encoded = self.text.encode('utf-8')
-
-        # Write the encoded content to file
-        try:
-            with self as file:
-                if encoding == 'utf-8-sig':
-                    file.write(codecs.BOM_UTF8)
-                file.write(encoded)
-        except OSError as error:
-            print('GitGutter failed to create view cache: %s' % error)
-            return False
-
-        # Update internal change counter after job is done
-        self._change_count = change_count
-        return True
+        pass
 
     def python_friendly_encoding(self):
         """Read view encoding and transform it for use with python.

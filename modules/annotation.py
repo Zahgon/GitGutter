@@ -28,7 +28,7 @@ class SimpleLineAnnotationTemplate(object):
         Returns:
             string: The formatted annotation message.
         """
-        return cls.TEMPLATE.format(**kwargs)
+        pass
 
 
 class GitGutterLineAnnotationST3(object):
@@ -76,17 +76,7 @@ class GitGutterLineAnnotationST3(object):
         Returns:
             bool: True if blame phantom text is enabled, False otherwise.
         """
-        if self.view.settings().get('draw_centered'):
-            return False
-        show_phantoms = self.settings.get('show_line_annotation', 'auto')
-        if show_phantoms == 'auto':
-            word_wrap = self.view.settings().get('word_wrap')
-            show_phantoms = word_wrap is False or \
-                word_wrap == 'auto' and self.view.match_selector(0, 'source')
-        if show_phantoms in (True, 'true'):
-            return True
-        self.template = None
-        return False
+        pass
 
     def update(self, row, **kwargs):
         """Add a git blame phantom text to the end of the current line.
@@ -98,65 +88,8 @@ class GitGutterLineAnnotationST3(object):
                 The dictionary with the information about the blame, which are
                 provided as variables for the message template.
         """
-        # blame message is useful for committed content only
-        if kwargs['line_summary'] == 'not committed yet':
-            return
+        pass
 
-        font_style, padding = 'normal', '5rem'
-
-        try:
-            style = self.view.style_for_scope('comment.line.annotation.git_gutter')
-            foreground = style['foreground']
-            if style['bold']:
-                if style['italic']:
-                    font_style = 'bold,italic'
-                else:
-                    font_style = 'bold'
-            elif style['italic']:
-                font_style = 'italic'
-        except:
-            foreground = 'color(var(--foreground) blend(var(--background) 30%))'
-
-        # the end of line
-        point = self.view.line(self.view.text_point(row, 0)).end()
-
-        # set up phantom text position
-        align_to = self.settings.get('line_annotation_ruler', False)
-        if align_to > 0:
-            rulers = self.view.settings().get('rulers')
-            if rulers:
-                _, col = self.view.rowcol(point)
-                # at least 5em or align to last available ruler
-                padding = max(
-                    1, 1 + rulers[min(align_to, len(rulers)) - 1] - col
-                ) * self.view.em_width()
-
-        # validate the template
-        if not self.template:
-            self.template = templates.create(
-                self.settings, 'line_annotation_text', SimpleLineAnnotationTemplate)
-
-        # update the phantom
-        self.view.erase_phantoms('git_gutter_line_annotation')
-        text = self.template.render(kwargs)
-        if text:
-            self.view.add_phantom(
-                key='git_gutter_line_annotation',
-                region=sublime.Region(point, point + 1),
-                content=self.HTML_TEMPLATE.format(
-                    foreground=foreground,
-                    font_style=font_style,
-                    padding=padding,
-                    text=text),
-                layout=sublime.LAYOUT_INLINE,
-                on_navigate=self.on_navigate
-            )
-
-    def on_navigate(self, href):
-        if href.startswith("copy:"):
-            commit_id = href[len("copy:"):]
-            sublime.set_clipboard(commit_id)
-            sublime.status_message(commit_id[:7] + " copied.")
 
 
 class GitGutterLineAnnotationST4(object):
@@ -203,11 +136,7 @@ class GitGutterLineAnnotationST4(object):
         Returns:
             bool: True if blame phantom text is enabled, False otherwise.
         """
-        show_phantoms = self.settings.get('show_line_annotation', True)
-        if show_phantoms in (True, 'true', 'auto'):
-            return True
-        self.template = None
-        return False
+        pass
 
     def update(self, row, **kwargs):
         """Add a git blame phantom text to the end of the current line.
@@ -219,62 +148,8 @@ class GitGutterLineAnnotationST4(object):
                 The dictionary with the information about the blame, which are
                 provided as variables for the message template.
         """
-        # blame message is useful for committed content only
-        if kwargs['line_summary'] == 'not committed yet':
-            return
+        pass
 
-        font_style = 'normal'
-
-        try:
-            style = self.view.style_for_scope('comment.line.annotation.git_gutter')
-            foreground = style['foreground']
-            if style['bold']:
-                if style['italic']:
-                    font_style = 'bold,italic'
-                else:
-                    font_style = 'bold'
-            elif style['italic']:
-                font_style = 'italic'
-        except:
-            foreground = 'color(var(--foreground) blend(var(--background) 30%))'
-
-        # the end of line
-        point = self.view.text_point(row, 0)
-
-        # validate the template
-        if not self.template:
-            self.template = templates.create(
-                self.settings, 'line_annotation_text', SimpleLineAnnotationTemplate)
-
-        # update the phantom
-        self.view.erase_regions('git_gutter_line_annotation')
-        text = self.template.render(kwargs)
-        if text:
-            flags = sublime.DRAW_NO_FILL | sublime.DRAW_NO_OUTLINE | sublime.HIDE_ON_MINIMAP
-            if hasattr(sublime, 'NO_UNDO'):
-                # supported as of ST4160
-                flags |= sublime.NO_UNDO
-
-            self.view.add_regions(
-                key='git_gutter_line_annotation',
-                regions=[sublime.Region(point, point + 1)],
-                scope="markup.changed",
-                annotations=[
-                    self.HTML_TEMPLATE.format(
-                        foreground=foreground,
-                        font_style=font_style,
-                        text=text)
-                ],
-                annotation_color=foreground,
-                flags=flags,
-                on_navigate=self.on_navigate
-            )
-
-    def on_navigate(self, href):
-        if href.startswith("copy:"):
-            commit_id = href[len("copy:"):]
-            sublime.set_clipboard(commit_id)
-            sublime.status_message(commit_id[:7] + " copied.")
 
 
 if int(sublime.version()) >= 4000:

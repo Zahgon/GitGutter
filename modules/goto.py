@@ -20,8 +20,7 @@ def next_change(git_gutter, **kwargs):
             continue otherwise. If wrap is None, the 'next_prev_change_wrap'
             setting is used.
     """
-    _goto_change(git_gutter, _find_next_change,
-                 kwargs.get('count'), kwargs.get('wrap'))
+    pass
 
 
 def prev_change(git_gutter, **kwargs):
@@ -44,8 +43,7 @@ def prev_change(git_gutter, **kwargs):
             continue otherwise. If wrap is None, the `next_prev_change_wrap`
             setting is used.
     """
-    _goto_change(git_gutter, _find_prev_change,
-                 kwargs.get('count'), kwargs.get('wrap'))
+    pass
 
 
 def _goto_change(git_gutter, jump_func, count, wrap):
@@ -64,20 +62,7 @@ def _goto_change(git_gutter, jump_func, count, wrap):
             continue otherwise. If wrap is None, the `next_prev_change_wrap`
             setting is used.
     """
-    selections = git_gutter.view.sel()
-    if not selections:
-        return
-    changes = git_gutter.git_handler.diff_changed_blocks()
-    if not changes:
-        return
-    if not isinstance(wrap, bool):
-        wrap = git_gutter.settings.get('next_prev_change_wrap', True)
-    if not isinstance(count, int) or count < 1:
-        count = 1
-    line = git_gutter.view.rowcol(selections[0].begin())[0] + 1
-    for i in range(count):
-        line = jump_func(changes, line, wrap)
-    git_gutter.view.run_command("goto_line", {"line": line})
+    pass
 
 
 def _find_next_change(changes, current_row, wrap):
@@ -94,9 +79,7 @@ def _find_next_change(changes, current_row, wrap):
     Returns:
         int: The next line in changes.
     """
-    return next(
-        (change for change in changes if change > current_row),
-        changes[0] if wrap else changes[-1])
+    pass
 
 
 def _find_prev_change(changes, current_row, wrap):
@@ -113,6 +96,4 @@ def _find_prev_change(changes, current_row, wrap):
     Returns:
         int: The previous line in changes.
     """
-    return next(
-        (change for change in reversed(changes) if change < current_row),
-        changes[-1] if wrap else changes[0])
+    pass

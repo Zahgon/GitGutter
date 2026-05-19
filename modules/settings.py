@@ -110,22 +110,12 @@ class ViewSettings(object):
     @property
     def show_in_minimap(self):
         """The appropiatly limited show_in_minimap setting."""
-        width = self.get('show_in_minimap', 1)
-        return width if width >= 0 else 100000
+        pass
 
     @property
     def theme_path(self):
         """Read 'theme' setting and return path to gutter icons."""
-        theme = self.get('theme')
-        if not theme:
-            theme = 'Default.gitgutter-theme'
-        # rebuilt path if setting changed
-        if theme != os.path.basename(self._theme_path):
-            themes = sublime.find_resources(theme)
-            self._theme_path = (
-                os.path.dirname(themes[-1])
-                if themes else self._PACKAGE_THEMES + '/Default')
-        return self._theme_path
+        pass
 
     @property
     def git_binary(self):
@@ -139,22 +129,12 @@ class ViewSettings(object):
         Returns:
             string: Absolute path of the git executable from settings or 'git'.
         """
-        value = self._settings.get('git_binary')
-        if value is None:
-            value = get('git_binary')
-        if isinstance(value, dict):
-            git_binary = value.get(PLATFORM) or value.get('default')
-        else:
-            git_binary = value
-        return os.path.expandvars(git_binary) if git_binary else 'git'
+        pass
 
     @property
     def ignore_whitespace(self):
         """The git ignore whitespace command line argument from settings."""
-        try:
-            return self._IGNORE_WHITESPACE[self.get('ignore_whitespace')]
-        except KeyError:
-            return None
+        pass
 
     @property
     def diff_algorithm(self):
@@ -165,4 +145,4 @@ class ViewSettings(object):
                 One of (--minimal, --patience, --histogram)
                 or None if setting is invalid.
         """
-        return self._DIFF_ALGORITHM.get(self.get('diff_algorithm'))
+        pass

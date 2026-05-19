@@ -68,80 +68,11 @@ class GitGutterCommand(sublime_plugin.TextCommand):
 
     def is_enabled(self, **kwargs):
         """Determine if `git_gutter` command is _enabled to execute."""
-        view = self.view
-        state = 0
-
-        # Keep idle, if disabled by user setting
-        if not view.settings().get('git_gutter_enable', True):
-            state = 1
-        # Don't handle unattached views
-        elif not view.window():
-            state = 2
-        # Don't handle scratch views
-        elif view.is_scratch():
-            state = 3
-        # Don't handle readonly views
-        elif view.is_read_only():
-            state = 4
-        # Don't handle widgets
-        elif view.settings().get('is_widget'):
-            state = 5
-        # Don't handle SublimeREPL views
-        elif view.settings().get("repl"):
-            state = 6
-        # Don't handle binary files
-        elif view.encoding() == 'Hexadecimal':
-            state = 7
-        else:
-            queued_events = kwargs.get('events')
-            # Validate work tree on certain events only
-            validate = queued_events is None or queued_events & (
-                events.LOAD | events.ACTIVATED | events.POST_SAVE)
-            # Don't handle files outside a repository
-            if not self.git_handler.work_tree(validate):
-                state = 8
-            # Keep quite if git is not working properly
-            elif not self.git_handler.version(validate):
-                state = 9
-            # In WSL mode the repo must be located on a drive like (C:\path)
-            elif not self.git_handler.work_tree_supported():
-                state = 10
-            # Keep quite if a rebase operation is on the fly
-            elif self.git_handler.is_rebase_active():
-                state = 11
-
-        # Handle changed state
-        valid = state == 0
-        if self._state != state:
-            # File moved out of work-tree or repository gone
-            if not valid:
-                self.show_diff_handler.clear()
-                self.git_handler.view_cache.invalidate()
-                if settings.get('debug'):
-                    utils.log_message('disabled for "%s" because %s' % (
-                        os.path.basename(self.view.file_name() or 'untitled'),
-                        DISABLED_REASON[state]))
-            # Save state for use in other modules
-            view.settings().set('git_gutter_is_enabled', valid)
-            # Save state for internal use
-            self._state = state
-        return valid
+        pass
 
     def run(self, edit, **kwargs):
         """API entry point to run the `git_gutter` command."""
-        action = kwargs.get('action')
-        if action:
-            command_func = self.commands.get(action)
-            assert command_func, 'Unhandled sub command "%s"' % action
-            return command_func(self, **kwargs)
-
-        queued_events = kwargs.get('events', events.ACTIVATED)
-        if queued_events & (events.ACTIVATED | events.LOAD):
-            self.update_git_status()
-        if queued_events & events.ACTIVATED:
-            self.git_handler.invalidate_git_file()
-
-        self.show_diff_handler.run()
+        pass
 
     def update_git_status(self):
         """Update git repository status.
@@ -150,32 +81,7 @@ class GitGutterCommand(sublime_plugin.TextCommand):
         analysizng the variables defined in the template. Don't waste CPU time
         if the template is quite simple.
         """
-        if self.status_bar.is_enabled():
-            if self.status_bar.has([
-                    'remote', 'ahead', 'behind', 'added_files',
-                    'deleted_files', 'modified_files', 'staged_files']):
-                # display branch name and stats
-                self.git_handler.git_branch_status().then(
-                    lambda branch_status: self.status_bar.update(
-                        repo=self.git_handler.repository_name,
-                        compare=self.git_handler.format_compare_against(),
-                        **branch_status
-                    )
-                )
-            elif self.status_bar.has(['branch']):
-                # display the branch name in the statusbar
-                self.git_handler.git_branch_name().then(
-                    lambda branch_name: self.status_bar.update(
-                        repo=self.git_handler.repository_name,
-                        compare=self.git_handler.format_compare_against(),
-                        branch=branch_name
-                    )
-                )
-            else:
-                # no global branch information to display in the statusbar
-                self.status_bar.update(
-                    repo=self.git_handler.repository_name,
-                    compare=self.git_handler.format_compare_against())
+        pass
 
 
 class GitGutterBaseCommand(sublime_plugin.TextCommand):
@@ -184,12 +90,7 @@ class GitGutterBaseCommand(sublime_plugin.TextCommand):
     # The action to proxy to git_gutter command.
     ACTION = ''
 
-    def is_enabled(self, **kwargs):
-        return self.view.settings().get('git_gutter_is_enabled', False)
 
-    def run(self, edit, **kwargs):
-        kwargs['action'] = self.ACTION
-        self.view.run_command('git_gutter', kwargs)
 
 
 class GitGutterBlameCommand(GitGutterBaseCommand):
@@ -246,11 +147,11 @@ class GitGutterDiffPopupCommand(GitGutterBaseCommand):
 
     def is_enabled(self):
         """Enable command if mdpopups is available."""
-        return self.is_visible() and GitGutterBaseCommand.is_enabled(self)
+        pass
 
     def is_visible(self):
         """Show command in main menu only if mdpopups is available."""
-        return popup.show_diff_popup is not None
+        pass
 
     def run(self, edit, point=None, highlight_diff=None, flags=0):
         """Run git_gutter(show_diff_popup, ...) command.
@@ -271,9 +172,7 @@ class GitGutterDiffPopupCommand(GitGutterBaseCommand):
             flags (int):
                 One of Sublime Text's popup flags.
         """
-        self.view.run_command('git_gutter', {
-            'action': self.ACTION, 'point': point,
-            'highlight_diff': highlight_diff, 'flags': flags})
+        pass
 
 
 class GitGutterReplaceTextCommand(sublime_plugin.TextCommand):
@@ -292,20 +191,14 @@ class GitGutterReplaceTextCommand(sublime_plugin.TextCommand):
             text (string):
                 The new text to replace the content of the Region with.
         """
-        visible_region = self.view.visible_region()
-        region = sublime.Region(start, end)
-        self.view.replace(edit, region, text)
-        if start < visible_region.begin():
-            self.view.show_at_center(start)
-        self.view.sel().clear()
-        self.view.sel().add(start)
+        pass
 
 
 class GitGutterEnableViewCommand(sublime_plugin.TextCommand):
 
     def is_checked(self):
         """Return check mark state for menu items."""
-        return self.view.settings().get('git_gutter_enable', True)
+        pass
 
     def is_visible(self, enabled=None):
         """The command is visible if it would change the setting.
@@ -315,7 +208,7 @@ class GitGutterEnableViewCommand(sublime_plugin.TextCommand):
                 The desired state of GitGutter if True or False.
                 If none the current state is toggled.
         """
-        return enabled is None or enabled != self.is_checked()
+        pass
 
     def run(self, edit, enabled=None):
         """Enable or disable GitGutter.
@@ -327,7 +220,4 @@ class GitGutterEnableViewCommand(sublime_plugin.TextCommand):
                 The desired state of GitGutter if True or False.
                 If none the current state is toggled.
         """
-        if enabled is None:
-            enabled = not self.is_checked()
-        self.view.settings().set('git_gutter_enable', enabled)
-        self.view.run_command('git_gutter')
+        pass

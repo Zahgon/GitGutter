@@ -153,8 +153,7 @@ class GitGutterHandler(object):
     @property
     def repository_name(self):
         """Return the folder name of the working tree as repository name."""
-        return os.path.basename(
-            self._git_tree) if self._git_tree else '(None)'
+        pass
 
     def work_tree(self, validate=False):
         """Return the real path of a valid work-tree or None.
@@ -164,20 +163,7 @@ class GitGutterHandler(object):
                              git repository or return the cached working tree
                              path only on False.
         """
-        if validate:
-            # Check if file exists
-            file_name = path.realpath(self.view.file_name())
-            if not file_name or not os.path.isfile(file_name):
-                self.reset_git_file()
-                self._view_file_name = None
-                return None
-            # Check if file was renamed
-            is_renamed = file_name != self._view_file_name
-            if is_renamed or not path.is_work_tree(self._git_tree):
-                self.reset_git_file()
-                self._view_file_name = file_name
-                self._git_tree, self._git_path = path.split_work_tree(file_name)
-        return self._git_tree
+        pass
 
     def work_tree_supported(self):
         """The path of the working directory is accessible by git.
@@ -191,7 +177,7 @@ class GitGutterHandler(object):
                 True if not running in WSL mode or path is a local drive
                 False if the working tree is no local drive in WSL mode.
         """
-        return not self._git_wsl or path.is_translatable_to_wsl(self._git_tree)
+        pass
 
     def translate_path_to_wsl(self, filename):
         """Translate filename to a WSL compatible unix path on demand.
@@ -205,12 +191,11 @@ class GitGutterHandler(object):
                 A unix like path if git is executed via Windows Subsystem for
                 Linux (WSL) on a Windows 10 machine or `filename` otherwise.
         """
-        return path.translate_to_wsl(filename) if self._git_wsl else filename
+        pass
 
     def is_rebase_active(self):
         """Returns True if a rebase is active in the repository."""
-        return os.path.exists(
-            os.path.join(self._git_tree, '.git', 'rebase-merge'))
+        pass
 
     def get_compare_against(self):
         """Return the compare target for a view.
@@ -224,12 +209,7 @@ class GitGutterHandler(object):
             string: HEAD/branch/tag/remote/commit
                 The reference to compare the view against.
         """
-        # Interactively specified compare target overrides settings.
-        result = self._compare_against_mapping.get(self._git_tree)
-        if not result:
-            # Project settings and Preferences override plugin settings if set.
-            result = self.settings.get('compare_against', 'HEAD')
-        return result
+        pass
 
     def set_compare_against(self, compare_against, refresh=False):
         """Apply a new branch/commit/tag string the view is compared to.
@@ -245,27 +225,11 @@ class GitGutterHandler(object):
                 from 'git show-ref' to compare the view against
             refresh (bool): True to force git diff and update GUI
         """
-        if not compare_against:
-            return
-        self._compare_against_mapping[self._git_tree] = compare_against
-        # force refresh if live_mode and focus_change_mode are disabled
-        refresh |= (not self.settings.get('live_mode') and
-                    not self.settings.get('focus_change_mode'))
-        # set view id to ommit from evaluation
-        active_view_id = 0 if refresh else self.view.id()
-        # refresh all visible views
-        for window in sublime.windows():
-            for group in range(window.num_groups()):
-                view = window.active_view_in_group(group)
-                if view and view.id() != active_view_id:
-                    view.run_command('git_gutter')
+        pass
 
     def format_compare_against(self):
         """Format the compare against setting to use for display."""
-        comparing = self.get_compare_against()
-        for repl in ('refs/heads/', 'refs/remotes/', 'refs/tags/'):
-            comparing = comparing.replace(repl, '')
-        return comparing
+        pass
 
     def in_repo(self):
         """Return true, if the most recent `git show` returned any content.
@@ -273,26 +237,19 @@ class GitGutterHandler(object):
         If `git show` returns empty content, any diff will result in
         all lines added state and the view's file is most commonly untracked.
         """
-        return self.git_tracked
+        pass
 
     def is_git_file_valid(self):
         """Return True if temporary file is marked up to date."""
-        return self._git_temp_file_valid
+        pass
 
     def invalidate_git_file(self):
         """Invalidate all cached results of recent git commands."""
-        self._git_temp_file_valid = False
-        self._git_env = None
+        pass
 
     def reset_git_file(self):
         """Reset cached information of the commited file."""
-        self.git_tracked = False
-        self._git_compared_commit = None
-        self._git_diff_cache = ''
-        self._git_temp_file = None
-        self._git_tree = None
-        self._git_path = None
-        self.invalidate_git_file()
+        pass
 
     def update_git_file(self):
         """Update file from git index and write it to a temporary file.
@@ -305,16 +262,7 @@ class GitGutterHandler(object):
         Returns:
             Promise resolved with True if the temporary file was updated.
         """
-        # Always resolve with False if temporary file is marked up to date.
-        if self._git_temp_file_valid:
-            return Promise.resolve(False)
-        self._git_temp_file_valid = True
-
-        # Read commit hash from git if compare target is a reference.
-        refs = self.get_compare_against()
-        if 'HEAD' in refs or '/' in refs:
-            return self.git_compare_commit(refs).then(self._update_from_commit)
-        return self._update_from_commit(refs)
+        pass
 
     def _update_from_commit(self, compared_id):
         """Update git file from commit, if the commit id changed.
@@ -329,10 +277,7 @@ class GitGutterHandler(object):
         Returns:
             bool: True if temporary file was updated, False otherwise.
         """
-        if self._git_compared_commit == compared_id:
-            return Promise.resolve(False)
-        return self.git_read_file(compared_id).then(
-            functools.partial(self._check_git_file, compared_id))
+        pass
 
     def _check_git_file(self, compared_id, output):
         """Check the result of the git cat-file command.
@@ -348,20 +293,7 @@ class GitGutterHandler(object):
         Returns:
             bool: True if file was written to disc successfully.
         """
-        if isinstance(output, PromiseError):
-            utils.log_message('failed to create git cache! %s' % output)
-            return False
-
-        self._git_compared_commit = compared_id
-        self.git_tracked = output > 0
-
-        if _HAVE_MINI_DIFF and self.git_tracked and self.view.settings().get('mini_diff', False):
-            # file is still open for writing at this point
-            with open(self._git_temp_file.name, mode='r',
-                      encoding=self.view_cache.python_friendly_encoding()) as file:
-                self.view.set_reference_document(file.read())
-
-        return self.git_tracked
+        pass
 
     def diff(self):
         """Run git diff to check for inserted, modified and deleted lines.
@@ -369,7 +301,7 @@ class GitGutterHandler(object):
         Returns:
             Promise: The Promise object containing the processed git diff.
         """
-        return self.update_git_file().then(self._run_diff)
+        pass
 
     def _run_diff(self, updated_git_file):
         """Call git diff and return the decoded unified diff string.
@@ -383,29 +315,8 @@ class GitGutterHandler(object):
                 the modifications of the file.
             None: Returns None if nothing has changed since last call.
         """
-        updated_view_file = self.view_cache.update()
-        if not updated_git_file and not updated_view_file:
-            return self.process_diff(self._git_diff_cache)
+        pass
 
-        if not self._git_temp_file:
-            return self.process_diff(self._git_diff_cache)
-
-        return self.execute_async(list(filter(None, (
-            self._git_binary,
-            '-c', 'core.autocrlf=input',
-            '-c', 'core.eol=lf',
-            '-c', 'core.safecrlf=false',
-            'diff', '-U0', '--no-color', '--no-index', '--no-ext-diff',
-            self.settings.ignore_whitespace,
-            self.settings.diff_algorithm,
-            self.translate_path_to_wsl(self._git_temp_file.name),
-            self.translate_path_to_wsl(self.view_cache.name)
-        ))), decode=False).then(self._decode_diff)
-
-    def _decode_diff(self, results):
-        # cache the diff result for reuse with diff_popup.
-        self._git_diff_cache = self._decode_content(results) or ''
-        return self.process_diff(self._git_diff_cache)
 
     def _decode_content(self, content):
         if content is not None:
@@ -452,28 +363,7 @@ class GitGutterHandler(object):
             tuple: (first, last, [inserted], [modified], [deleted])
                 A tuple with meta information of the diff result.
         """
-        # first and last changed line in the view
-        first, last = 0, 0
-        # lists with inserted, modified and deleted lines
-        inserted, modified, deleted = [], [], []
-        hunk_re = r'^@@ \-(\d+),?(\d*) \+(\d+),?(\d*) @@'
-        for hunk in re.finditer(hunk_re, diff_str, re.MULTILINE):
-            _, old_size, start, new_size = hunk.groups()
-            start = int(start)
-            old_size = int(old_size or 1)
-            new_size = int(new_size or 1)
-            if first == 0:
-                first = max(1, start)
-            if not old_size:
-                last = start + new_size
-                inserted += range(start, last)
-            elif not new_size:
-                last = start + 1
-                deleted.append(last)
-            else:
-                last = start + new_size
-                modified += range(start, last)
-        return (first, last, inserted, modified, deleted)
+        pass
 
     def diff_changed_blocks(self):
         """Create a list of all changed code blocks from cached diff result.
@@ -481,9 +371,7 @@ class GitGutterHandler(object):
         Returns:
             list: A list with the row numbers of all changed code blocks.
         """
-        hunk_re = r'^@@ \-\d+,?\d* \+(\d+),?\d* @@'
-        hunks = re.finditer(hunk_re, self._git_diff_cache, re.MULTILINE)
-        return [int(hunk.group(1)) for hunk in hunks]
+        pass
 
     def diff_line_change(self, row):
         """Use cached diff result to extract the changes of a certain line.
@@ -495,94 +383,15 @@ class GitGutterHandler(object):
             tuple: The tuple contains 4 items of information about changes
                 around the row with (deleted_lines, start, size, meta).
         """
-        hunk_re = r'^@@ \-(\d+),?(\d*) \+(\d+),?(\d*) @@'
-        hunks = re.finditer(hunk_re, self._git_diff_cache, re.MULTILINE)
-        # if wrap is disable avoid wrapping
-        wrap = self.settings.get('next_prev_change_wrap')
-        # we also want to extract the position of the surrounding changes
-        first_change = prev_change = next_change = None
-
-        for hunk in hunks:
-            _, _, start, size = hunk.groups()
-            start = int(start)
-            size = int(size or 1)
-            if first_change is None:
-                first_change = start
-            # special handling to also match the line below deleted
-            # content
-            if size == 0 and row == start + 1:
-                pass
-            # continue if the hunk is before the line
-            elif start + size < row:
-                prev_change = start
-                continue
-            # break if the hunk is after the line
-            elif row < start:
-                break
-            # in the following the line is inside the hunk
-            try:
-                next_hunk = next(hunks)
-                hunk_end = next_hunk.start()
-                next_change = int(next_hunk.group(3))
-            except:
-                hunk_end = len(self._git_diff_cache)
-
-            if not wrap:
-                if prev_change is None:
-                    prev_change = start
-                if next_change is None:
-                    next_change = start
-
-            # if prev change is None set it to the wrap around the
-            # document: prev -> last hunk, next -> first hunk
-            if prev_change is None:
-                try:
-                    remaining_hunks = list(hunks)
-                    if remaining_hunks:
-                        last_hunk = remaining_hunks[-1]
-                        prev_change = int(last_hunk.group(3))
-                    elif next_change is not None:
-                        prev_change = next_change
-                    else:
-                        prev_change = start
-                except:
-                    prev_change = start
-            if next_change is None:
-                next_change = first_change
-
-            # extract the content of the hunk
-            hunk_content = self._git_diff_cache[hunk.start():hunk_end]
-            # store all deleted lines (starting with -)
-            hunk_lines = hunk_content.splitlines()[1:]
-            deleted_lines = [
-                line[1:] for line in hunk_lines if line.startswith("-")
-            ]
-            added_lines = [line[1:] for line in hunk_lines
-                           if line.startswith("+")]
-            meta = {
-                "added_lines": added_lines,
-                "first_change": first_change,
-                "next_change": next_change,
-                "prev_change": prev_change
-            }
-            return (deleted_lines, start, size, meta)
-        return ([], -1, -1, {})
+        pass
 
     def untracked(self):
         """Determine whether the view shows an untracked file."""
-        return self.execute_async([
-            self._git_binary,
-            'ls-files', '--other', '--exclude-standard',
-            self._git_path
-        ]).then(lambda x: bool(x))
+        pass
 
     def ignored(self):
         """Determine whether the view shows an ignored file."""
-        return self.execute_async([
-            self._git_binary,
-            'ls-files', '--other', '--exclude-standard', '-i',
-            self._git_path
-        ]).then(lambda x: bool(x))
+        pass
 
     def git_commits(self):
         r"""Query all commits.
@@ -592,12 +401,7 @@ class GitGutterHandler(object):
             <name> <email>
             <date> (<time> ago)
         """
-        return self.execute_async([
-            self._git_binary,
-            'log', '--all',
-            '--pretty="%h | %s\a%an <%aE>\a%ad (%ar)"',
-            '--date=local', '--max-count=9000'
-        ])
+        pass
 
     def git_file_commits(self):
         r"""Query all commits with changes to the attached file.
@@ -608,24 +412,11 @@ class GitGutterHandler(object):
             <name> <email>
             <date> (<time> ago)
         """
-        return self.execute_async([
-            self._git_binary,
-            'log',
-            '--pretty="%at\a%h | %s\a%an <%aE>\a%ad (%ar)"',
-            '--date=local', '--max-count=9000',
-            '--', self._git_path
-        ])
+        pass
 
     def git_branches(self):
         """Query all branches of the file's repository."""
-        template = (
-            '--format="%(refname)\a%(objectname:short) | %(subject)'
-            '\a%(committername) %(committeremail)\a%(committerdate)"'
-        )
-        return self.execute_async([
-            self._git_binary,
-            'for-each-ref', '--sort=-committerdate', template, 'refs/heads/'
-        ])
+        pass
 
     def git_tags(self):
         """Query all tags of the file's repository.
@@ -634,59 +425,12 @@ class GitGutterHandler(object):
         Both tagger- and committer- name/date are read because the first one
         is valid for annoted and later for simple tags.
         """
-        template = (
-            '--format="%(refname)\a%(objectname:short) | %(subject)'
-            '\a%(taggername) %(taggeremail)\a%(taggerdate)'
-            '\a%(committername) %(committeremail)\a%(committerdate)"'
-        )
-        return self.execute_async([
-            self._git_binary,
-            'for-each-ref', '--sort=-refname', template, 'refs/tags/'
-        ])
+        pass
 
-    def git_branch_name(self):
-        return self.execute_async([
-            self._git_binary,
-            'rev-parse', '--abbrev-ref', 'HEAD'
-        ])
 
     def git_branch_status(self):
         """Query the current status of the file's repository."""
-        def parse_output(output):
-            """Parse output of git status and cache the value."""
-            added, deleted, modified, staged = 0, 0, 0, 0
-            try:
-                lines = output.split('\n')
-                # parse branch line
-                match = _STATUS_RE.match(lines[0])
-                branch, remote, ahead, behind = match.groups()
-                # parse file stats
-                for line in lines:
-                    if line:
-                        w = line[1]
-                        added += w == '?'
-                        deleted += w == 'D'
-                        modified += w == 'M'
-                        staged += line[0] in 'ADMR'
-            except:
-                branch, remote, ahead, behind = 'unknown', None, 0, 0
-
-            return {
-                'branch': branch,
-                'remote': remote,
-                'ahead': int(ahead or 0),
-                'behind': int(behind or 0),
-                'added_files': added,
-                'deleted_files': deleted,
-                'modified_files': modified,
-                'staged_files': staged
-            }
-
-        return self.execute_async([
-            self._git_binary,
-            '-c', 'color.status=never',
-            'status', '-b', '-s', '-u'
-        ]).then(parse_output)
+        pass
 
     def git_compare_commit(self, compare_against):
         """Query the commit hash of the compare target.
@@ -694,26 +438,11 @@ class GitGutterHandler(object):
         Arguments:
             compare_against  - The reference to compare against if not a hash.
         """
-        return self.execute_async([
-            self._git_binary, 'rev-parse', compare_against])
+        pass
 
     def git_blame(self, row):
         """Call git blame to find out who changed a specific line of code"""
-        if self.settings.get('line_annotation_ignore_whitespace'):
-            ignore_ws = ['-w']
-        else:
-            ignore_ws = []
-
-        return self.execute_async([
-            self._git_binary,
-            '-c', 'core.autocrlf=input',
-            '-c', 'core.eol=lf',
-            '-c', 'core.safecrlf=false',
-            'blame', '-p', '-L%d,%d' % (row + 1, row + 1)
-        ] + ignore_ws + [
-            '--contents', self.translate_path_to_wsl(self.view_cache.name),
-            '--', self._git_path
-        ])
+        pass
 
     def git_read_file(self, commit):
         """Read the content of the file from specific commit.
@@ -736,47 +465,7 @@ class GitGutterHandler(object):
             be created, opened or written data to, if git failed to run or
             returned a none-zero exit code other than 128 (file not found).
         """
-        def task_fn(resolve, commit):
-            """The task to run asynchronously which resolves the Promise.
-
-            Arguments:
-                resolve (callable):
-                    The function to call to resolve the Promise.
-
-                commit (string):
-                    The identifier of the commit to read file from.
-            """
-            try:
-                if not self._git_temp_file:
-                    self._git_temp_file = TempFile(mode='wb')
-
-                with self._git_temp_file as temp_file:
-                    proc = self.popen([
-                        self._git_binary,
-                        '-c', 'core.autocrlf=input',
-                        '-c', 'core.eol=lf',
-                        '-c', 'core.safecrlf=false',
-                        'cat-file',
-                        # smudge filters are supported with git 2.11.0+ only
-                        '--filters' if self._git_version >= (2, 11, 0) else '-p',
-                        ':'.join((commit, self._git_path))
-                    ], stdout=temp_file)
-
-                    proc.wait()
-
-                    if proc.returncode == 0:
-                        # resolve with the number of bytes got from git cat-file
-                        return resolve(temp_file.tell())
-                    elif proc.returncode == 128:
-                        # resolve with 0 bytes if file was not found in repo.
-                        return resolve(0)
-                    return resolve(PromiseError("git returned error %d: %s" % (
-                        proc.returncode, proc.stderr.read().decode('utf-8'))))
-
-            except Exception as error:
-                return resolve(PromiseError(str(error)))
-
-        return execute_async(task_fn, commit)
+        pass
 
     def execute_async(self, args, decode=True):
         """Execute a git command asynchronously and return a Promise.
@@ -800,24 +489,7 @@ class GitGutterHandler(object):
                 args (list):
                     A list of arguments to pass to `subprocess.Popen`.
             """
-            try:
-                proc = self.popen(args)
-            except Exception as error:
-                utils.log_message(str(error))
-                return resolve(None)
-
-            chunk = proc.stdout.read()
-            if not chunk and self.settings.get('debug'):
-                proc.wait()
-                # 0 = ok, 128 = file not found
-                if proc.returncode not in (0, 128):
-                    utils.log_message('%s failed with "%s"' % (
-                        ' '.join(args), proc.stderr.read().decode('utf-8').strip()))
-
-            if decode and chunk is not None:
-                chunk = self._decode_content(chunk).strip()
-
-            return resolve(chunk)
+            pass
 
         return execute_async(task_fn, decode, args)
 

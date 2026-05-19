@@ -81,8 +81,6 @@ class Promise(object):
         Arguments:
             resolve_value: The value to resolve the promise with.
         """
-        def executor(resolve_fn):
-            return resolve_fn(resolve_value)
 
         return cls(executor)
 
@@ -97,46 +95,8 @@ class Promise(object):
         Arguments:
             callback: The callback to call when this promise gets resolved.
         """
-        def callback_wrapper(resolve_fn, resolve_value):
-            """A wrapper called when this promise resolves.
+        pass
 
-            Arguments:
-                resolve_fn: A resolve function of newly created promise.
-                resolve_value: The value with which this promise resolved.
-            """
-            result = callback(resolve_value)
-            # If returned value is a promise then this promise needs to be
-            # resolved with the value of returned promise.
-            if isinstance(result, Promise):
-                result.then(resolve_fn)
-            else:
-                resolve_fn(result)
-
-        def sync_executor(resolve_fn):
-            """Call resolve_fn immediately with the resolved value.
-
-            An executor that will immediately resolve resolve_fn with the
-            resolved value of this promise.
-            """
-            callback_wrapper(resolve_fn, self._get_value())
-
-        def async_executor(resolve_fn):
-            """Queue resolve_fn to be called after this promise resolves later.
-
-            An executor that will resolve received resolve_fn when this promise
-            resolves later.
-            """
-            self._add_callback(functools.partial(callback_wrapper, resolve_fn))
-
-        if self._is_resolved():
-            return Promise(sync_executor)
-        return Promise(async_executor)
-
-    def _invoke_executor(self, executor):
-        def resolve_fn(new_value):
-            self._do_resolve(new_value)
-
-        executor(resolve_fn)
 
     def _do_resolve(self, new_value):
         # No need to block as we can't change from resolved to unresolved.
@@ -149,14 +109,5 @@ class Promise(object):
                 callback(new_value)
             self.resolved = True
 
-    def _add_callback(self, callback):
-        with self.mutex:
-            self.callbacks.append(callback)
 
-    def _is_resolved(self):
-        with self.mutex:
-            return self.resolved
 
-    def _get_value(self):
-        with self.mutex:
-            return self.value

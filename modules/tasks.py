@@ -19,8 +19,6 @@ class Task(object):
         self.args = args
         self.kwargs = kwargs
 
-    def run(self):
-        self.target(*self.args, **self.kwargs)
 
 
 class TaskQueue(Thread):
@@ -41,37 +39,14 @@ class TaskQueue(Thread):
     def execute(self, task):
         self.queue.put(task)
 
-    def cancel_all(self):
-        try:
-            while not self.Empty():
-                self.queue.get_nowait()
-                self.queue.task_done()
-        except Empty:
-            pass
 
-    def busy(self):
-        return self.active_task is not None
 
-    def run(self):
-        self.running = True
-        while self.running:
-            task = self.queue.get()
-            self.active_task = task
-            try:
-                task.run()
-            except:
-                traceback.print_exc()
-            finally:
-                self.queue.task_done()
-                self.active_task = None
 
 
 _tasks = TaskQueue()
 _tasks.start()
 
 
-def busy():
-    return _tasks.busy()
 
 
 def execute_async(func, *args, **kwargs):
@@ -79,5 +54,3 @@ def execute_async(func, *args, **kwargs):
         Task(func, resolve_fn, *args, **kwargs)))
 
 
-def cancel_all():
-    _tasks.cancel_all()
